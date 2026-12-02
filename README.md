@@ -43,7 +43,7 @@ python -m unittest discover -s tests
 src/apidiff/   loader · differ · report · cli
 samples/       shop_v1/v2 (주문), notify_v1/v2 (알림, 순환 스키마 포함) — 모두 직접 만든 가상 명세
 tests/         unittest 39개
-docs/          요구사항 분석서·명세서, 개발일정표, 포트폴리오, 순서도
+docs/          요구사항 분석서·명세서, 개발일정표, 포트폴리오, 순서도, 데이터 정의서
 ```
 
 ## 한계
