@@ -1,0 +1,84 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Shop API (가상 주문 서비스)", "version": "2.0.0"},
+  "paths": {
+    "/orders": {
+      "get": {
+        "parameters": [
+          {"name": "status", "in": "query", "schema": {"type": "string", "enum": ["NEW", "PAID"]}},
+          {"name": "limit", "in": "query", "schema": {"type": "string"}},
+          {"name": "region", "in": "query", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Order"}}}}}
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["productId", "quantity", "currency"],
+            "properties": {
+              "productId": {"type": "string"},
+              "quantity": {"type": "number"},
+              "note": {"type": "string"},
+              "currency": {"type": "string"}
+            }
+          }}}
+        },
+        "responses": {
+          "200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}}
+        }
+      }
+    },
+    "/orders/{orderId}": {
+      "get": {
+        "parameters": [{"name": "orderId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}}
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "responses": {
+          "200": {"content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Product"}}}}}
+        }
+      }
+    },
+    "/products/{sku}": {
+      "get": {
+        "parameters": [{"name": "sku", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Product"}}}}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Order": {
+        "type": "object",
+        "required": ["id", "status", "totalPrice"],
+        "properties": {
+          "id": {"type": "string"},
+          "status": {"type": "string", "enum": ["NEW", "PAID", "SHIPPED", "CANCELLED", "REFUNDED"]},
+          "totalPrice": {"type": "string"},
+          "createdAt": {"type": "string"},
+          "customer": {"$ref": "#/components/schemas/Customer"}
+        }
+      },
+      "Customer": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {"id": {"type": "string"}}
+      },
+      "Product": {
+        "type": "object",
+        "required": ["sku"],
+        "properties": {"sku": {"type": "string"}, "price": {"type": "integer"}}
+      }
+    }
+  }
+}

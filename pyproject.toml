@@ -1,0 +1,12 @@
+[project]
+name = "apidiff"
+version = "0.1.0"
+description = "ApiDiff - OpenAPI 두 버전 비교 breaking change 탐지기"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+apidiff = "apidiff.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

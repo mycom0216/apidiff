@@ -1,0 +1,69 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Notify API (가상 알림 서비스)", "version": "1.0.0"},
+  "paths": {
+    "/notifications": {
+      "post": {
+        "requestBody": {
+          "required": false,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["channel", "to"],
+            "properties": {
+              "channel": {"type": "string", "enum": ["EMAIL", "SMS"]},
+              "to": {"type": "string"}
+            }
+          }}}
+        },
+        "responses": {
+          "202": {"content": {"application/json": {"schema": {
+            "type": "object", "required": ["id"], "properties": {"id": {"type": "string"}}
+          }}}}
+        }
+      }
+    },
+    "/notifications/{id}": {
+      "get": {
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Notification"}}}}
+        }
+      }
+    },
+    "/templates": {
+      "get": {
+        "responses": {
+          "200": {"content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Template"}}}}}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Notification": {
+        "type": "object",
+        "required": ["id", "state"],
+        "properties": {
+          "id": {"type": "string"},
+          "channel": {"type": "string"},
+          "state": {"type": "string", "enum": ["QUEUED", "SENT", "FAILED"]},
+          "category": {"$ref": "#/components/schemas/Category"}
+        }
+      },
+      "Category": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "parent": {"$ref": "#/components/schemas/Category"},
+          "children": {"type": "array", "items": {"$ref": "#/components/schemas/Category"}}
+        }
+      },
+      "Template": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {"name": {"type": "string"}, "body": {"type": "string"}}
+      }
+    }
+  }
+}
