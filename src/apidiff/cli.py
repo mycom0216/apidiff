@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     changes = compare(old, new)
     render = to_json if args.format == "json" else to_markdown
     print(render(changes, args.old, args.new))
+    # 출력 작성과 종료 코드 판정은 별개다. 보고서를 남긴 후 선택한 기준에 맞는 변경이 있으면 실패 코드로 끝내 CI가 호환성 조건을 판단할 수 있게 한다.
     if args.fail_on != "none":
         limit = RANK[THRESHOLDS[args.fail_on]]
         if any(RANK[ch.severity] >= limit for ch in changes):

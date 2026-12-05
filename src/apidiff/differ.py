@@ -53,6 +53,7 @@ class Differ:
             self._noted.add((location, message))
             self.add("AD016", INFO, location, message)
 
+    # 이전·이후 경로의 합집합을 순회해야 어느 쪽에서만 나타난 경로도 놓치지 않는다. 마지막에 심각도·규칙·위치 순으로 정렬해 입력 객체의 키 순서와 무관하게 리포트를 비교할 수 있다.
     def run(self) -> list[Change]:
         o_paths, n_paths = self.old["paths"], self.new["paths"]
         for path in sorted(set(o_paths) | set(n_paths)):
@@ -77,6 +78,7 @@ class Differ:
             elif m in o_item and m in n_item:
                 self._operation(loc, o_item, n_item, o_item[m], n_item[m])
 
+    # OpenAPI의 공통 경로 파라미터를 먼저 담고, 같은 (위치, 이름)의 메서드 파라미터가 있으면 뒤에서 덮어쓴다. 이름만으로 비교하면 같은 이름의 query와 path 파라미터를 구분하지 못한다.
     def _params(self, loc: str, item: dict, op: dict) -> dict:
         out: dict[tuple[str, str], dict] = {}
         for src in (item.get("parameters", []), op.get("parameters", [])):
@@ -170,6 +172,7 @@ class Differ:
             return None, ref
         return (schema if isinstance(schema, dict) else None), ref
 
+    # 각 문서의 $ref는 그 문서 안에서 각각 해석한다. 이전·이후 참조 쌍을 현재 재귀 경로에만 추가하므로 순환을 멈추면서도 같은 스키마를 다른 필드 위치에서 다시 비교할 수 있다.
     def _schema(self, loc: str, o, n, where: str, path: str, visiting: frozenset) -> None:
         o_d, o_ref = self._deref(self.old, o)
         n_d, n_ref = self._deref(self.new, n)
@@ -200,6 +203,7 @@ class Differ:
         if o_i is not None and n_i is not None:
             self._schema(loc, o_i, n_i, where, path + "[]", visiting)
 
+    # 요청 값은 서버가 받아들일 수 있는 범위다. 예전 요청 값이 새 문서에서 금지되면 기존 호출이 실패하지만, 허용 값을 더하면 예전 호출 자체는 계속 유효하다. 응답 값이 늘어날 경우에는 호출자가 새 값을 처리할 수 있는지 따로 확인한다.
     def _enum(self, where_loc: str, o_enum, n_enum, where: str) -> None:
         req = where == "request"
         if o_enum is None:
@@ -218,6 +222,7 @@ class Differ:
                      "enum 값 추가: " + ", ".join(map(str, added))
                      + ("" if req else " (클라이언트가 새 값을 처리해야 함)"))
 
+    # 요청에서 선택 → 필수로 바뀌면 예전 요청이 거절될 수 있다. 응답에서는 필수 → 선택이 더 위험하다. 이전에 항상 온다고 가정했던 필드가 누락될 수 있기 때문이다.
     def _properties(self, loc: str, o_d: dict, n_d: dict, where: str, path: str, visiting: frozenset) -> None:
         o_props, n_props = o_d.get("properties", {}), n_d.get("properties", {})
         o_req, n_req = set(o_d.get("required", [])), set(n_d.get("required", []))

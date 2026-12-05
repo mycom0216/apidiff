@@ -11,6 +11,7 @@ def summarize(changes: list[Change]) -> dict[str, int]:
     return {sev: sum(1 for c in changes if c.severity == sev) for sev in ORDER}
 
 
+# OpenAPI 식별자나 설명에 파이프·개행이 있으면 Markdown 표의 열과 행이 틀어질 수 있다. 표에 쓰는 문자열만 이스케이프하고 비교 결과 자체는 유지한다.
 def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
