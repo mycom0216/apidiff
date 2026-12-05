@@ -153,6 +153,7 @@ class TestBodiesAndResponses(unittest.TestCase):
                     spec({"/a": {"post": op(body=jbody(self.OBJ, required=True))}}))
         self.assertEqual(len(find(c, "AD015", BREAKING)), 1)
 
+    # 같은 자료형 확장이라도 요청은 서버가 더 받는 변화, 응답은 소비자가 새 범위를 처리해야 하는 변화다.
     def test_integer_to_number_request_ok_response_breaking(self):
         old_s = {"type": "object", "properties": {"n": {"type": "integer"}}}
         new_s = {"type": "object", "properties": {"n": {"type": "number"}}}
@@ -218,6 +219,7 @@ class TestRefs(unittest.TestCase):
         c = compare(old, new)
         self.assertEqual(len(find(c, "AD010", BREAKING, "b.n")), 1)
 
+    # 재귀 참조는 정상적으로 존재할 수 있다. 비교가 끝나는 것과 경고가 중복되지 않는 것을 함께 확인한다.
     def test_circular_ref_terminates_and_reports_once(self):
         node = lambda t: {"type": "object", "properties": {
             "name": {"type": t},
