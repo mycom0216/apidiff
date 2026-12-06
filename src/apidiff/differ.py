@@ -92,6 +92,8 @@ class Differ:
         return out
 
     @staticmethod
+    # 요청에 필수 항목을 추가하면 예전 클라이언트가 그 값을 보내지 않아 실패할 수 있습니다.
+    # 반대로 응답에서는 클라이언트가 기대하던 필드의 제거를 확인해야 하므로, 요청과 응답의 변경 방향을 구분해 읽으세요.
     def _required(p: dict) -> bool:
         return bool(p.get("required", p.get("in") == "path"))
 
